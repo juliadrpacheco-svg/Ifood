@@ -30,15 +30,14 @@
     $('#continuar').innerHTML = comecou() ? `<a class="bt auto" href="#simular">Continuar o rolê de ${M.persona(S.eu).curto} →</a><p class="fonte">Ficou salvo neste navegador. Escolher outra pessoa começa do zero.</p>` : '';
   }
   let etapa = 0, modelo = 'julia';
-  const lista = (l) => `<ul>${l.map((x) => `<li>${x}</li>`).join('')}</ul>`;
   function fluxo() {
     const f = FLUXO[etapa];
     $('#nos').innerHTML = FLUXO.map((x, i) => `<button data-a="etapa" data-v="${i}" aria-pressed="${i === etapa}"><i>${i + 1}</i><b>${x.titulo}</b><small>${x.tipo}</small><span class="papel ${x.comIa ? 'ia' : ''}">${x.comIa ? `${ic('brilho')} Código + IA` : 'Só código'}</span></button>`).join('');
-    $('#detalhe').innerHTML = `<h2>${etapa + 1}. ${f.titulo}</h2><p class="ve"><b>O que a pessoa vê:</b> ${f.ve}</p>
-      <div class="quem-faz"><h3><span class="papel">Código</span> O que ele decide</h3>${lista(f.codigo)}</div>
-      ${f.comIa ? `<div class="quem-faz ia"><h3><span class="papel ia">${ic('brilho')} IA · Gemini</span> O que ela faz</h3>${lista(f.ia)}</div>` : `<div class="quem-faz fora"><h3><span class="papel">Sem IA</span> Por que ela não entra</h3><p>${f.semIa}</p></div>`}
-      <div class="exemplo">${f.pessoa ? `<div class="chips"><span>Ver o exemplo de</span>${D.PERSONAS.map((p) => `<button data-a="modelo" data-v="${p.id}" aria-pressed="${p.id === modelo}">${p.curto}</button>`).join('')}</div>` : ''}${f.exemplo(modelo)}</div>
-      <p><b>Se virar produto:</b> ${f.produto}</p><p><b>O que a gente ganha:</b> ${f.impacto}</p>`;
+    const aberto = $('#detalhe details')?.open; // trocar de passo ou de pessoa não fecha o exemplo
+    $('#detalhe').innerHTML = `<h2>${etapa + 1}. ${f.titulo}</h2><p class="ve">${f.ve}</p>
+      <div class="quem-faz"><h3><span class="papel">Código</span></h3><p>${f.codigo}</p></div>
+      <div class="quem-faz ${f.comIa ? 'ia' : 'fora'}"><h3>${f.comIa ? `<span class="papel ia">${ic('brilho')} IA</span>` : '<span class="papel">Sem IA</span>'}</h3><p>${f.ia}</p></div>
+      <details ${aberto ? 'open' : ''}><summary>Ver um exemplo</summary><div class="exemplo">${f.pessoa ? `<div class="chips"><span>Exemplo de</span>${D.PERSONAS.map((p) => `<button data-a="modelo" data-v="${p.id}" aria-pressed="${p.id === modelo}">${p.curto}</button>`).join('')}</div>` : ''}${f.exemplo(modelo)}</div></details>`;
   }
   function painel() {
     const convidado = visao() === 'convidado', dono = M.persona(convidado ? S.quem : S.eu), chave = S.tela === 'top3' && !S.res.top.length ? 'impasse' : S.tela;
