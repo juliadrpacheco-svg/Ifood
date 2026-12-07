@@ -1,0 +1,36 @@
+// Ícones de traço em SVG, no lugar de emojis.
+(() => {
+  const P = {
+    casa: 'M3 11l9-8 9 8v10h-6v-6H9v6H3z',
+    busca: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM16 16l5 5',
+    talher: 'M6 3v7a2 2 0 0 0 4 0V3M8 3v18M17 3c-2 2-3 5-3 9h3v9M17 3v18',
+    pedidos: 'M5 3h14v18l-3-2-2 2-2-2-2 2-2-2-3 2zM9 8h6M9 12h6',
+    perfil: 'M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM4 21c0-4 3.500-6 8-6s8 2 8 6',
+    sino: 'M6 10a6 6 0 0 1 12 0c0 6 2 7 2 7H4s2-1 2-7M10 20a2 2 0 0 0 4 0',
+    sacola: 'M5 8h14l1 13H4zM9 8a3 3 0 0 1 6 0',
+    cesta: 'M3 9h18l-2 11H5zM8 9l3-6M16 9l-3-6M9 13v3M15 13v3',
+    cruz: 'M9 3h6v6h6v6h-6v6H9v-6H3V9h6z',
+    taca: 'M6 3h12l-1 6a5 5 0 0 1-10 0zM12 14v7M8 21h8',
+    pata: 'M12 12c-3 0-5 3-5 5s2 3 5 3 5-1 5-3-2-5-5-5zM5 9v2M9.500 5v2M14.500 5v2M19 9v2',
+    loja: 'M4 9l2-6h12l2 6M4 9v12h16V9M4 9h16M10 21v-6h4v6',
+    estrela: 'M12 3l2.700 5.800 6.300.800-4.600 4.300 1.200 6.200L12 17l-5.600 3.100 1.200-6.200L3 9.600l6.300-.800z',
+    grupo: 'M9 5a3.500 3.500 0 1 0 0 7 3.500 3.500 0 0 0 0-7zM2 20c0-3.500 3-5 7-5s7 1.500 7 5M16 5a3.500 3.500 0 0 1 0 7M18 15c2.500.500 4 2 4 5',
+    cadeado: 'M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4',
+    voltar: 'M15 5l-7 7 7 7',
+    seta: 'M9 5l7 7-7 7',
+    check: 'M4 12l5 5L20 6',
+    x: 'M5 5l14 14M19 5L5 19',
+    brilho: 'M12 3l2 7 7 2-7 2-2 7-2-7-7-2 7-2z',
+    calendario: 'M4 5h16v16H4zM4 10h16M8 3v4M16 3v4',
+    mapa: 'M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11zM12 8a2 2 0 1 0 0 4 2 2 0 0 0 0-4z',
+    presente: 'M4 11h16v10H4zM3 7h18v4H3zM12 7v14M12 7c-5 0-5-5-2-4 1 .500 2 4 2 4zM12 7c5 0 5-5 2-4-1 .500-2 4-2 4z',
+    celular: 'M7 2h10v20H7zM11 18h2',
+    coracao: 'M12 20S3 14 3 8.500C3 4 9 3 12 7.500 15 3 21 4 21 8.500 21 14 12 20 12 20z',
+    imprimir: 'M7 8V3h10v5M7 17H4V8h16v9h-3M7 14h10v7H7z',
+    moeda: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM15 9c-1-1.500-6-1.500-6 1s6 1 6 3.500-5 2.500-6 1M12 6v12',
+    baixo: 'M6 9l6 6 6-6',
+    garrafa: 'M10 2h4v5l2 4v11H8V11l2-4zM8 14h8',
+    copiar: 'M9 9h11v12H9zM5 15H4V3h11v2',
+  };
+  globalThis.ic = (n) => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${P[n]}"/></svg>`;
+})();
