@@ -32,11 +32,11 @@
   let etapa = 0, modelo = 'julia';
   function fluxo() {
     const f = FLUXO[etapa];
-    $('#nos').innerHTML = FLUXO.map((x, i) => `<button data-a="etapa" data-v="${i}" aria-pressed="${i === etapa}"><i>${i + 1}</i><b>${x.titulo}</b><small>${x.tipo}</small><span class="papel ${x.comIa ? 'ia' : ''}">${x.comIa ? `${ic('brilho')} Código + IA` : 'Só código'}</span></button>`).join('');
+    $('#nos').innerHTML = FLUXO.map((x, i) => `<button data-a="etapa" data-v="${i}" aria-pressed="${i === etapa}"><i>${i + 1}</i><b>${x.titulo}</b><small>${x.tipo}</small><span class="papel ia">${ic('brilho')} ${x.selo}</span></button>`).join('');
     const aberto = $('#detalhe details')?.open; // trocar de passo ou de pessoa não fecha o exemplo
     $('#detalhe').innerHTML = `<h2>${etapa + 1}. ${f.titulo}</h2><p class="ve">${f.ve}</p>
-      <div class="quem-faz"><h3><span class="papel">Código</span></h3><p>${f.codigo}</p></div>
-      <div class="quem-faz ${f.comIa ? 'ia' : 'fora'}"><h3>${f.comIa ? `<span class="papel ia">${ic('brilho')} IA</span>` : '<span class="papel">Sem IA</span>'}</h3><p>${f.ia}</p></div>
+      <div class="quem-faz ia"><h3><span class="papel ia">${ic('brilho')} Inteligência por trás</span></h3><p>${f.ia}</p></div>
+      <div class="quem-faz"><h3><span class="papel">Como roda no app</span></h3><p>${f.app}</p></div>
       <details ${aberto ? 'open' : ''}><summary>Ver um exemplo</summary><div class="exemplo">${f.pessoa ? `<div class="chips"><span>Exemplo de</span>${D.PERSONAS.map((p) => `<button data-a="modelo" data-v="${p.id}" aria-pressed="${p.id === modelo}">${p.curto}</button>`).join('')}</div>` : ''}${f.exemplo(modelo)}</div></details>`;
   }
   function painel() {
