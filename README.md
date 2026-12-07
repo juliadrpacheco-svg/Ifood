@@ -35,11 +35,11 @@ Na Vercel, cadastre `GEMINI_API_KEY` em Settings > Environment Variables e publi
 | Troca de prato e bebida | A pessoa escolhe entre o que pode comer, e a conta se refaz. Pode passar do próprio teto, com aviso, mas não estourar o teto dos outros |
 | Taste Graph | Perfis fictícios e comparação por palavras do cardápio, sem embeddings |
 | Pedido e pagamento no salão | Fora do app, de propósito: o app sugere e divide a conta, o garçom anota e a casa cobra |
-| Votos, check-in, delivery, VR, reservas, giftback | Simulados |
+| Votos, check-in, delivery, VR, reservas, cashback | Simulados |
 
 ## Dados guardados
 
-O rolê em andamento, as visitas, os cupons e o giftback ficam no `localStorage` do navegador. No convite, ficam as respostas da pessoa. Nada disso vai para um servidor.
+O rolê em andamento, as visitas, os cupons e o cashback ficam no `localStorage` do navegador. No convite, ficam as respostas da pessoa. Nada disso vai para um servidor.
 
 ## Regras
 
