@@ -28,8 +28,8 @@
       app: 'O motor estima o tempo pelo bairro. O endereço não vai pro Gemini.',
       exemplo: (id) => { const g = turma(id), t = M.ranquear(g, 'firma').top[0], r = M.restaurante(t.id); return `<h3>A turma de ${g[0].curto} a caminho: ${r.nome}</h3>${tabela(['Quem', 'Sai de', 'Distância', 'Tempo'], g.map((p) => { const pos = D.BAIRROS[p.bairro], m = M.minutos(pos, r.pos); return [p.curto, p.bairro, `${numero(M.km(pos, r.pos) * 1.4)} km`, m === t.maxMin ? `<b>${m} min (mais longe)</b>` : `${m} min`]; }))}<p>Meio do caminho da turma: <b>${M.centroide(g)}</b>. O lugar fica em <b>${r.bairro}</b> e leva <b>${t.pontos.deslocamento} de 10</b> no deslocamento.</p>`; } },
 
-    { titulo: 'Sai o lugar', tipo: 'Os três melhores pra turma', selo: 'Simulou', pessoa: true, ve: 'Três lugares, o motivo e quanto fica pra cada um.',
-      ia: 'A Julia notou que dava sempre o mesmo lugar. Em 80 combinações simuladas, uma casa vencia 62. A lógica foi refeita, e hoje ela vence 5.',
+    { titulo: 'Sai o lugar', tipo: 'Os três melhores pra turma', selo: 'Testou e corrigiu', pessoa: true, ve: 'Três lugares, o motivo e quanto fica pra cada um.',
+      ia: '<b>Na fase de testes:</b> 80 rolês simulados mostraram um erro. A mesma casa ganhava 62.<br><b>Correção:</b> o cálculo do ranking foi refeito. No novo teste, ela ganhou 5.',
       app: 'O motor soma gosto, clima, economia, distância e nota. O Gemini explica os três melhores.',
       exemplo: (id) => { const g = turma(id), top = M.ranquear(g, 'firma').top; return `<h3>O placar da turma de ${g[0].curto}, num happy hour</h3>${tabela(['Lugar', 'Gosto', 'Clima', 'Economia', 'Deslocamento', 'Nota', 'Match'], top.map((t) => [M.restaurante(t.id).nome, ...Object.values(t.pontos), `<b>${t.match}</b>`]))}<h3>E a parte do Gemini (exemplo real)</h3>${troca('Happy Hour da Firma, 4 pessoas\nIzakaya Kitsune: tapas japonesas,\nambiente calmo', '“O ambiente é calmo pra todo mundo falar mal da planilha em paz.”', 'Tem número inventado, emoji ou cara de propaganda? Pede outro texto. Falhou de novo, entra um texto pronto.')}`; } },
 
