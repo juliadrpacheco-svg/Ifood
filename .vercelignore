@@ -1,0 +1,6 @@
+.env
+tests
+scripts
+node_modules
+.claude
+iniciar.cmd

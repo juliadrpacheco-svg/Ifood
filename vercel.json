@@ -1,0 +1,2 @@
+{ "functions": { "api/ia.js": { "maxDuration": 30, "includeFiles": "{lib,js}/**" } } }
+
