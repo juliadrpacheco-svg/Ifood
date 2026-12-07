@@ -15,7 +15,8 @@
       const v = JSON.parse(localStorage.getItem(GAVETA));
       if (!v) return;
       Object.assign(S, v, { gerando: '', folha: null });
-      if (S.reserva) S.reserva.pedindo = false;
+      if (S.reserva) { S.reserva.pedindo = false; if (S.reserva.fim < Date.now()) S.reserva.fim = Date.now() + 2 * 3600e3; } // voucher de demonstração não vence entre um ensaio e outro
+      completar(); // a página fechou enquanto a galera respondia
       desenhar();
       if (S.reserva?.check && !S.reserva.plano) montarPlano(); // a página fechou enquanto a IA respondia
     } catch { A.reiniciar(); } // dado antigo ou quebrado: começa do zero
@@ -98,7 +99,7 @@
     } catch { return { modo: 'exemplo', porque: 'rede' }; }
   }
   const padrao = (id) => { const p = M.persona(id); return { teto: p.teto, restr: [...p.restr], estilos: [] }; };
-  function mudou() { geracao++; S.gerando = ''; S.res = null; } // grupo, voto ou gosto novo invalida o match
+  function mudou() { geracao++; S.gerando = ''; S.res = null; completar(); } // grupo, voto ou gosto novo invalida o match
   const completar = () => { if (S.convite && S.auto) for (const id of S.grupo) S.votos[id] ||= padrao(id); };
   function calcular() {
     const g = grupoVotado();
@@ -142,7 +143,7 @@
   function mudarGrupo(id) {
     if (id === S.eu) return;
     if (S.grupo.includes(id)) { if (S.grupo.length <= 2) return aviso('Sozinho não vale. Mínimo de 2 na mesa.'); S.grupo = S.grupo.filter((x) => x !== id); } else S.grupo.push(id);
-    mudou(); completar();
+    mudou();
     if (S.tela === 'top3') S.tela = 'grupo';
     desenhar();
   }
@@ -202,7 +203,7 @@
       if (r.plano.porcao && !r.porcao) { const com = conta(r.plano.porcao), sem = conta(null); r.plano.porcaoCabe = r.grupo.every((p) => !M.excesso(com, [p]) || (p.id === S.eu && M.excesso(sem, [p]))); }
       S.folha = null; desenhar();
     },
-    porcao: () => { S.reserva.porcao = !S.reserva.porcao; desenhar(); },
+    porcao: () => { if (S.reserva.fechada) return; S.reserva.porcao = !S.reserva.porcao; desenhar(); },
     dividir: (v) => { S.dividir = v; desenhar(); },
     fechar$: () => {
       const v = S.reserva, ids = v.grupo.map((p) => p.id);
@@ -251,7 +252,7 @@
   document.querySelectorAll('[data-ic]').forEach((e) => { e.innerHTML = ic(e.dataset.ic); });
   document.querySelectorAll('[data-arte]').forEach((e) => { e.innerHTML = arte(e.dataset.arte); });
   // Outra aba deste navegador avisa quando alguém entra na mesa. Um celular não consegue avisar: não há servidor guardando a sala.
-  if (globalThis.BroadcastChannel) new BroadcastChannel('julia-hh').onmessage = ({ data }) => { $('#entrou').textContent = `${data.nome} chegou! Mesa de 11 fechada: ${data.casa}, ${data.preco} por pessoa.`; };
+  if (globalThis.BroadcastChannel) new BroadcastChannel('julia-hh').onmessage = ({ data }) => { $('#entrou').textContent = `${data.nome} chegou! Mesa de 11 fechada: ${data.casa}, a partir de ${data.preco} por pessoa.`; };
   addEventListener('resize', caber); addEventListener('hashchange', rota);
   caber(); recuperar(); personas(); fluxo(); desenhar(); rota();
 })();

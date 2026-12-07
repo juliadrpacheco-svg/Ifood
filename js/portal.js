@@ -38,11 +38,11 @@
       exemplo: (id) => { const g = turma(id), top = M.ranquear(g, 'firma').top; return `<h3>O placar da turma de ${g[0].curto}, num happy hour</h3>${tabela(['Lugar', 'Gosto', 'Clima', 'Economia', 'Deslocamento', 'Nota', 'Match'], top.map((t) => [M.restaurante(t.id).nome, ...Object.values(t.pontos), `<b>${t.match}</b>`]))}<h3>E a parte da IA (exemplo real)</h3>${troca('Happy Hour da Firma, 4 pessoas\nIzakaya Kitsune: tapas japonesas,\nambiente calmo', '“O ambiente é calmo pra todo mundo falar mal da planilha em paz.”', 'Tem número inventado, emoji ou cara de propaganda? Pede outro texto. Falhou de novo, entra um texto pronto.')}`; },
       produto: 'As notas, as ofertas e as mesas livres viriam ao vivo dos restaurantes.', impacto: 'A mesa chega decidida. É venda nova pro salão.' },
 
-    { titulo: 'Todo mundo come', tipo: 'IA sugere, pessoa decide', comIa: true, ve: 'Check-in no totem, uma sugestão de pedido que ela pode trocar e R$ 20 pra voltar.',
+    { titulo: 'Todo mundo come', tipo: 'IA sugere, pessoa decide', comIa: true, ve: 'Check-in no totem, uma sugestão pra falar pro garçom, a parte de cada um na conta e R$ 20 pra voltar.',
       codigo: ['Antes da IA: tira do cardápio o que a pessoa não come.', 'Depois da IA: confere se cabe no bolso, monta os pares em dobro e calcula a parte de cada um.', 'Se a pessoa troca o prato, refaz a conta na hora.'],
       ia: ['Cruza o que a pessoa costuma pedir com o cardápio da casa.', 'Escolhe um prato e uma bebida, só entre os itens liberados.', 'Escreve o motivo, falando direto com ela.'],
       exemplo: () => `<h3>A IA escolhendo pro Ravi na La Mexicana (exemplo real)</h3>${troca('Ravi costuma pedir:\nsmash, quesadilla, limonada\nRestrições: nenhuma\nPode escolher entre: 4 pratos\ne 3 bebidas, sem os preços', 'Quesadilla de Queijo\n“Quesadilla tem tortilha de trigo e pico de gallo. Deixa um pedaço pro colega antes que acabe.”', 'O prato tá na lista liberada? Cabe no teto dele e no dos outros? Se não, o código troca por um que cabe.')}`,
-      produto: 'O pedido iria direto pra cozinha. Na demo, check-in, pagamento e giftback são simulados.', impacto: 'Gente nova no CRM pelo totem e motivo pra voltar em 30 dias.' },
+      produto: 'O pedido continua com o garçom, e o pagamento, na casa. Dá pra começar sem integrar o sistema de caixa. Numa V2, a divisão da conta poderia ir pra Maquinona do iFood Pago ou usar o saldo do iFood Benefícios. Na demo, check-in e giftback são simulados.', impacto: 'Gente nova no CRM pelo totem e motivo pra voltar em 30 dias.' },
   ];
 
   const FALAS = {
@@ -61,8 +61,8 @@
     top3: [4, 'Chega de “vê aí e me fala”', 'Só entra lugar que respeita as restrições e cabe no menor teto da mesa. A conta já tem bebida, em dobro e os 10%.', 'Compara os três e reserva um.', 'Cadeira ocupada, nossa métrica principal'],
     impasse: [4, 'Deu ruim? A gente negocia', 'O app conta o que travou e só sugere saída que já testou. Restrição alimentar fica fora da conversa.', 'Em uma das saídas.', 'Rolês salvos do cancelamento'],
     voucher: [5, 'O em dobro mora no salão', 'Só libera com a galera presente. Receber novidade do restaurante é opcional e começa desmarcado.', 'Faz o check-in no totem.', 'Contatos novos pelo totem'],
-    concierge: [6, 'Ninguém trava no cardápio', 'A gente sugere prato e bebida. Não curtiu? Troca, e a conta da mesa se refaz na hora.', 'Troca o que quiser, espia o pedido dos outros e fecha a conta.', 'Tíquete da mesa'],
-    conta: [6, 'Já fica marcado o próximo', 'Cada um paga o seu, e o giftback é a desculpa pra voltar.', 'Paga a conta e pega o giftback.', 'Quem volta em até 30 dias'],
+    concierge: [6, 'Ninguém trava no cardápio', 'A gente sugere prato e bebida, e você pede pro garçom. Não curtiu? Troca, e a previsão da mesa se refaz na hora.', 'Troca o que quiser, espia a sugestão dos outros e vê quanto dá pra cada um.', 'Tíquete da mesa'],
+    conta: [6, 'Já fica marcado o próximo', 'O app divide, a casa cobra. Ninguém precisa abrir a calculadora, e o giftback é a desculpa pra voltar.', 'Confere a sua parte e pega o giftback.', 'Quem volta em até 30 dias'],
     outra: [1, 'Pode fuçar', 'Busca, cardápio, pedidos e perfil funcionam, com dados fictícios.', 'Na aba Comer Fora, pra voltar pro rolê.', 'Gente do delivery indo pro salão'],
   };
   globalThis.PORTAL = { FLUXO, FALAS, GUIA, PASSOS: ['Comer Fora', 'Clima', 'Galera', 'Lugar', 'Totem', 'Pedido'] };

@@ -24,6 +24,11 @@ test('número ímpar deixa um prato sem par; pizza grande serve 2; porção serv
   assert.equal(M.custear(M.restaurante('vesuvio'), { a: z, b: z, c: z, d: z }).subtotal, 2 * 6400 + 4 * 900);
   assert.equal(M.custear(M.restaurante('brasa'), { a: x, b: x, c: x, d: x }).subtotal, 2 * 4400 + 4 * 1400 + 2800);
 });
+test('balde serve 3: três pessoas dividem um, e a quarta abre outro, que sai em dobro', () => {
+  const e = { principal: 'quintal-4', bebida: 'quintal-7' }, q = M.restaurante('quintal');
+  assert.equal(M.custear(q, { a: e, b: e, c: e }).cheio, 3 * 4800 + 3600);
+  assert.equal(M.custear(q, { a: e, b: e, c: e, d: e }).subtotal, 2 * 4800 + 3600);
+});
 test('segunda parada cabe no teto e respeita restrições', () => {
   const g = grupo('julia', 'nina', 'otavio'), { top } = M.ranquear(g, 'esquenta');
   assert.ok(top.some((x) => x.parada));
@@ -107,6 +112,14 @@ test('IA: prato fora da restrição, número inventado e emoji caem', () => {
 test('IA: falha ou ausência de chave cai no modo exemplo', async () => {
   assert.equal((await gerar(pedido, null)).modo, 'exemplo');
   assert.equal((await gerar(pedido, async () => { throw new Error('fora do ar'); })).modo, 'exemplo');
+});
+test('IA: sobrecarga tenta o modelo reserva; chave recusada não insiste', async () => {
+  const bom = { pessoas: [{ id: 'lorena', principal: 'brasa-4', bebida: 'brasa-7', motivo: 'Segura o guardanapo' }] }, erro = (status) => Object.assign(new Error(`Gemini respondeu ${status}`), { status });
+  const usou = [];
+  assert.equal((await gerar(pedido, async (_, { reserva }) => { usou.push(reserva); if (usou.length < 3) throw erro(503); return bom; }, 0)).modo, 'ia');
+  assert.deepEqual(usou, [false, true, false]);
+  let n = 0;
+  assert.equal((await gerar(pedido, async () => { n++; throw erro(403); }, 0)).modo, 'exemplo'); assert.equal(n, 1);
 });
 test('QR Code não deixa módulo vazio nas versões 3 a 5', () => { for (const n of [10, 53, 54, 78, 79, 106]) assert.ok(QR.matriz('a'.repeat(n)).flat().every((v) => v !== null), String(n)); });
 test('IA: sem acento ou com cara de propaganda cai, e tenta de novo uma vez', async () => {

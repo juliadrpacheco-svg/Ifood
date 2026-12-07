@@ -20,7 +20,7 @@ export default async function handler(req, res) {
     if (hoje !== dia) { dia = hoje; usadas = 0; }
     const apiKey = process.env.GEMINI_API_KEY;
     const podeUsar = apiKey && usadas < (Number(process.env.DAILY_CAP) || 300);
-    const gerador = podeUsar ? (p) => { usadas++; return chamarGemini(p, { apiKey, modelo: process.env.GEMINI_MODEL || undefined }); } : null;
+    const gerador = podeUsar ? (p, { reserva, prazo }) => { usadas++; return chamarGemini(p, { apiKey, prazo, modelo: reserva ? 'gemini-3.1-flash-lite' : process.env.GEMINI_MODEL || undefined }); } : null;
     const r = await gerar(entrada, gerador);
     if (r.modo === 'exemplo') r.porque = !apiKey ? 'sem-chave' : !podeUsar ? 'limite' : 'falha';
     return responder(200, r);

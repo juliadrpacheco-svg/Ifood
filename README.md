@@ -34,7 +34,8 @@ Na Vercel, cadastre `GEMINI_API_KEY` em Settings > Environment Variables e publi
 | Teto de cada um | Ficam no navegador. Não vão para o servidor nem para a IA. Depois que todos respondem, o painel ao lado do iPhone mostra o menor teto do grupo, sem nome; essa visão é da banca |
 | Troca de prato e bebida | A pessoa escolhe entre o que pode comer, e a conta se refaz. Pode passar do próprio teto, com aviso, mas não estourar o teto dos outros |
 | Taste Graph | Perfis fictícios e comparação por palavras do cardápio, sem embeddings |
-| Votos, check-in, delivery, pagamento, VR, reservas | Simulados |
+| Pedido e pagamento no salão | Fora do app, de propósito: o app sugere e divide a conta, o garçom anota e a casa cobra |
+| Votos, check-in, delivery, VR, reservas, giftback | Simulados |
 
 ## Dados guardados
 
@@ -43,7 +44,7 @@ O rolê em andamento, as visitas, os cupons e o giftback ficam no `localStorage`
 ## Regras
 
 - **Restrições alimentares nunca são ignoradas.** Celíaco exige preparo separado, não só um prato sem glúten.
-- **Em dobro:** a cada 2 itens com selo da mesma categoria, o de menor valor sai de graça. O desconto é rateado entre quem pediu item com selo. Pizza grande e picanha servem 2; a porção da mesa serve 4.
+- **Em dobro:** a cada 2 itens com selo da mesma categoria, o de menor valor sai de graça. O desconto é rateado entre quem pediu item com selo. Pizza grande e picanha servem 2; o balde serve 3; a porção da mesa serve 4.
 - **Sai com quanto:** o prato e a bebida mais em conta que servem para cada um, mais 10% de serviço. A média cabe no menor teto do grupo, e a parte de cada um no próprio teto.
 - **Match (0 a 100):** gosto 45, ocasião 25, economia 10, deslocamento 10, nota 10. Cada gosto vale o número de pedidos em 90 dias. Quem diz a vontade do dia pesa 5 vezes mais no gosto.
 - **Segunda parada (Esquenta e Tour):** só aparece se couber no teto de todos.

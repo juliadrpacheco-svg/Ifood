@@ -44,7 +44,7 @@
     return partes;
   }
   /**
-   * escolhas: {pessoa: {principal, bebida, extra?}} com ids de itens. Principal "para dividir" serve 2; a porção da mesa serve 4.
+   * escolhas: {pessoa: {principal, bebida, extra?}} com ids de itens. Principal "para dividir" serve 2; o balde serve 3; a porção da mesa serve 4.
    * Em dobro: a cada 2 itens participantes da mesma categoria, o de menor valor sai de graça, e o desconto
    * é rateado entre todos que pediram um item participante.
    */
@@ -56,7 +56,7 @@
       const porItem = new Map(), unidades = [];
       for (const id of ids) if (escolhas[id][campo]) porItem.set(escolhas[id][campo], [...(porItem.get(escolhas[id][campo]) || []), id]);
       for (const [iid, quem] of porItem) {
-        const i = item(casa, iid), por = i.tags.includes('para-dividir') ? { principal: 2, bebida: 1, extra: 4 }[campo] : 1, n = Math.ceil(quem.length / por);
+        const i = item(casa, iid), por = i.tags.includes('para-dividir') ? { principal: 2, bebida: 3, extra: 4 }[campo] : 1, n = Math.ceil(quem.length / por);
         for (const q of quem) bruto[q] = { valor: (n * i.preco) / quem.length, i };
         cheio += n * i.preco;
         if (i.dobro) for (let k = 0; k < n; k++) unidades.push({ item: i.id, nome: i.nome, preco: i.preco, quem: quem.slice(k * por, (k + 1) * por) });

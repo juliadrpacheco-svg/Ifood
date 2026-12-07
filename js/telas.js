@@ -24,7 +24,7 @@
   const gostosVisiveis = (id) => M.persona(id).gostos.map((g, i) => [g, i]).filter(([, i]) => !(S.ocultos[id] || []).includes(i));
   const comVoto = (id) => ({ ...M.persona(id), ...S.votos[id], gostos: gostosVisiveis(id).map(([g]) => g) });
   const grupoVotado = () => S.grupo.filter((id) => S.votos[id]).map(comVoto);
-  const cuponsDe = () => [...CUPONS, ...(S.cupons[S.eu] || [])];
+  const cuponsDe = () => [...new Set([...CUPONS, ...(S.cupons[S.eu] || [])])];
   const cupomDe = (id) => cuponsDe().includes(id);
   const iniciais = (r) => r.nome.split(' ').filter((x) => /^[A-Z]/.test(x)).map((x) => x[0]).join('').slice(0, 2);
   const dist = (r) => M.km(D.BAIRROS[eu().bairro], r.pos) * 1.2;
@@ -74,7 +74,7 @@
 
     busca: () => `<h1>Busca</h1><div class="busca">${ic('busca')}<input id="busca" data-i="busca" value="${esc(S.busca)}" placeholder="Restaurante, prato ou dieta" aria-label="Buscar"></div>
       <div class="chips rola">${['vegano', 'sem glúten', 'ramen', 'pizza', 'tacos'].map((t) => chip('termo', t, t, S.busca === t)).join('')}</div>
-      <div class="chips rola">${['$$', '$$$'].map((x) => chip('q.faixa', x, x, S.q.faixa === x)).join('')}${['vr', 'clube', 'kids', 'certificada', 'musica', 'pet'].map((x) => chip('q.tag', x, D.TAGS[x], S.q.tag === x)).join('')}</div><div id="lista" class="pilha">${resultadoBusca()}</div>`,
+      <div class="chips rola">${['$', '$$', '$$$'].map((x) => chip('q.faixa', x, x, S.q.faixa === x)).join('')}${['vr', 'clube', 'kids', 'certificada', 'musica', 'pet'].map((x) => chip('q.tag', x, D.TAGS[x], S.q.tag === x)).join('')}</div><div id="lista" class="pilha">${resultadoBusca()}</div>`,
 
     hub: () => {
       const l = D.RESTAURANTES.filter((r) => S.hub.every((f) => FILTROS_HUB[f][1](r))).sort((a, b) => ORDENS[S.ordem][1](a) - ORDENS[S.ordem][1](b));
@@ -127,7 +127,7 @@
       return `${topo('Deu match!')}${passo(3)}<div class="card cinza">${top.length === 1 ? 'Achamos 1 lugar' : `Separamos ${top.length} lugares`} em ${listaNomes([...new Set(top.map((x) => M.restaurante(x.id).bairro))])}. As ${top[0].n} pessoas comem e ninguém estoura o bolso.</div>${pref}
       ${top.map((x, i) => { const r = M.restaurante(x.id), c = x.conta, s = x.parada; return `<div class="card cardr">${foto(r, `<span class="benef v">${x.match}% match do grupo</span><span class="sobre"><span class="logo">${i + 1}º</span><b>${r.nome}</b></span>`)}<div class="corpo"><p class="p2">${nota(r)} · ${r.bairro} · em média ${x.kmMedio.toFixed(1).replace('.', ',')} km de cada um</p><div class="chips"><span class="selo">Cupom em dobro ativo</span><span class="selo">${ic('check')} Atende a todas as restrições</span></div>
         <p>${esc(S.textos.motivos[x.id])}</p>${S.textos.modo === 'ia' ? `<span class="selo ia">${ic('brilho')} Escrito pela IA</span>` : ''}
-        <div class="card cverde"><div class="lin entre"><h3>Sai com quanto?</h3><span class="selo c">Calculado por código</span></div><table><tr><td>${x.n} pratos e ${x.n} bebidas</td><td>${R(c.cheio)}</td></tr>${c.desconto ? `<tr><td>${r.beneficio}</td><td>- ${R(c.desconto)}</td></tr>` : ''}<tr><td>Serviço de 10%</td><td>${R(c.servico)}</td></tr><tr class="tot"><td>Conta base da mesa</td><td>${R(c.total)}</td></tr></table><div class="valor">${R(c.media)}<span class="p2"> por pessoa</span></div>${c.economia ? `<b class="verdet">${R(c.economia)} a menos pra cada um</b>` : ''}<p class="mini">Conta feita com o prato e a bebida mais em conta de cada um.</p></div>
+        <div class="card cverde"><div class="lin entre"><h3>Sai com quanto?</h3><span class="selo c">Calculado por código</span></div><table><tr><td>${x.n} pratos e ${x.n} bebidas</td><td>${R(c.cheio)}</td></tr>${c.desconto ? `<tr><td>${r.beneficio}</td><td>- ${R(c.desconto)}</td></tr>` : ''}<tr><td>Serviço de 10%</td><td>${R(c.servico)}</td></tr><tr class="tot"><td>Conta base da mesa</td><td>${R(c.total)}</td></tr></table><div class="valor"><span class="p2">A partir de </span>${R(c.media)}<span class="p2"> por pessoa</span></div>${c.economia ? `<b class="verdet">${R(c.economia)} a menos pra cada um</b>` : ''}<p class="mini">Com o prato e a bebida mais em conta. Quem pedir algo a mais paga a mais, dentro do próprio teto.</p></div>
         ${s ? `<div class="card cinza"><h3>Parada 2: ${M.restaurante(s.casa).nome}</h3><p class="p2">A ${String(s.km).replace('.', ',')} km, para ${M.item(M.restaurante(s.casa), Object.values(s.itens)[0]).cat === 'Sobremesas' ? 'a sobremesa' : 'um drink'}. Mais ${R(s.media)} por pessoa, e ainda cabe pra todo mundo.</p></div>` : D.OCASIOES[S.ocasiao][4] ? '<p class="mini">Hoje sem parada 2: nenhuma por perto coube no bolso de todo mundo.</p>' : ''}
         ${bt('reservar', 'Fechou! Reservar a mesa', i ? 'sec' : '', `data-v="${r.id}"`)}${bt('abrir', 'Espiar o cardápio', 'neutro', `data-v="${r.id}"`)}</div></div>`; }).join('')}${explica}`;
     },
@@ -142,30 +142,30 @@
     concierge: () => {
       const v = S.reserva, r = M.restaurante(v.id);
       if (!v.plano) return `${topo('O que pedir?')}<p class="p2" role="status">Lendo o cardápio por vocês...</p><div class="esq"></div><div class="esq"></div>`;
-      const c = contaReserva(), ordem = [...v.grupo].sort((a, b) => (b.id === S.eu) - (a.id === S.eu)), nomes = (ids) => ids.map((id) => M.persona(id).curto).join(' e ');
+      const c = contaReserva(), ordem = [...v.grupo].sort((a, b) => (b.id === S.eu) - (a.id === S.eu)), nomes = (ids) => listaNomes(ids.map((id) => M.persona(id).curto));
       const cab = `${topo('O que pedir?')}<p class="p2">${r.nome}</p><div class="chips rola">${ordem.map((p) => `<button class="chip pil ${S.aba === p.id ? 'on' : ''}" data-a="aba" data-v="${p.id}" aria-pressed="${S.aba === p.id}">${av(p.id)}${p.curto}</button>`).join('')}${chip('aba', 'mesa', 'Pares da mesa', S.aba === 'mesa')}</div>`;
-      const pe = bt('ir', 'Fechar a conta', '', 'data-v="conta"'), p = v.grupo.find((x) => x.id === S.aba);
+      const pe = `<p class="mini">Isso é uma sugestão. O pedido é com o garçom.</p>${bt('ir', v.fechada ? 'Ver a conta' : 'Ver quanto dá pra cada um', '', 'data-v="conta"')}`, p = v.grupo.find((x) => x.id === S.aba);
       if (!p) {
         const u = (x) => `${x.nome} <span class="p2">(${nomes(x.quem)})</span>`;
         return `${cab}${c.pares.length ? c.pares.map(([a, b]) => `<div class="card"><div class="lin entre"><span>${u(a)}</span><b class="preco">${R(a.preco)}</b></div><div class="lin entre"><span>${u(b)}</span><span class="selo">Grátis</span></div></div>`).join('') : vazio('Nenhum par com os pratos escolhidos.')}${c.semPar.map((x) => `<p class="mini">${x.nome} (${nomes(x.quem)}) ficou sem par. O desconto é dividido entre todos que pediram item em dobro.</p>`).join('')}
-        <div class="card cverde"><table><tr><td>Sem desconto</td><td>${R(c.cheio)}</td></tr><tr><td>Em dobro</td><td>- ${R(c.desconto)}</td></tr><tr><td>Serviço de 10%</td><td>${R(c.servico)}</td></tr><tr class="tot"><td>Total da mesa</td><td>${R(c.total)}</td></tr></table></div>${pe}`;
+        <div class="card cverde"><table><tr><td>Sem desconto</td><td>${R(c.cheio)}</td></tr><tr><td>Em dobro</td><td>- ${R(c.desconto)}</td></tr><tr><td>Serviço de 10%</td><td>${R(c.servico)}</td></tr><tr class="tot"><td>Total previsto da mesa</td><td>${R(c.total)}</td></tr></table></div>${pe}`;
       }
       const e = v.plano.pessoas[p.id], i = (id) => M.item(r, id), par = c.pares.find((x) => x.some((y) => y.quem.includes(p.id) && y.item === e.principal));
       const junto = par ? [...new Set(par.flatMap((y) => y.quem))].filter((id) => id !== p.id) : [], teto = v.tetos[p.id], meu = p.id === S.eu;
       const passou = meu && M.excesso(c, [p]) > 0, rotulo = (k, t) => (e.sugestao && e.sugestao[k] !== e[k] ? (meu ? 'Você escolheu' : `${p.curto} escolheu`) : t);
       const troca = (k, t) => (v.fechada ? '' : bt('folha', t, 'neutro', `data-v="${k}"`));
       return `${cab}<div class="card">${e.origem === 'ia' ? `<span class="selo ia">${ic('brilho')} A IA sugere</span>` : `<span class="selo c">${rotulo('principal', 'A gente sugere')}</span>`}${linhaItem(i(e.principal))}${junto.length ? `<p class="selo">Faz par em dobro com ${nomes(junto)}</p>` : ''}${troca('principal', 'Trocar prato')}</div><div class="card"><span class="selo c">${rotulo('bebida', 'Pra acompanhar')}</span>${linhaItem(i(e.bebida))}${troca('bebida', 'Trocar bebida')}</div>
-      ${v.plano.porcao ? `<div class="card"><span class="selo c">Pra beliscar junto</span>${linhaItem(i(v.plano.porcao))}<p class="mini">Todo mundo da mesa pode comer.${v.plano.porcaoCabe ? '' : ' Fica fora da conta de hoje: quem quiser, divide à parte.'}</p>${v.plano.porcaoCabe ? bt('porcao', v.porcao ? 'Tirar da mesa' : 'Bota na mesa', 'neutro') : ''}</div>` : ''}
+      ${v.plano.porcao ? `<div class="card"><span class="selo c">Pra beliscar junto</span>${linhaItem(i(v.plano.porcao))}<p class="mini">Todo mundo da mesa pode comer.${v.plano.porcaoCabe ? '' : ' Fica fora da conta de hoje: quem quiser, divide à parte.'}</p>${v.plano.porcaoCabe && !v.fechada ? bt('porcao', v.porcao ? 'Tirar da mesa' : 'Bota na mesa', 'neutro') : ''}</div>` : ''}
       <p>${esc(e.motivo)}${passou ? ` Passa do seu teto de R$ ${teto}${v.parada ? ', contando a parada 2' : ''}. Você que manda.` : meu && teto !== 999 ? ` Cabe no seu teto de R$ ${teto}.` : ''}</p>${e.origem === 'ia' ? `<span class="selo ia">${ic('brilho')} Escrito pela IA</span>` : ''}${p.restr.some((x) => ['sem-gluten', 'sem-lactose', 'vegano'].includes(x)) ? '<p class="mini">Alergia ou intolerância: confirme o preparo com a casa.</p>' : ''}
-      <div class="card cverde"><p>Total de ${p.curto}, com em dobro e serviço</p><div class="valor">${R(c.porPessoa[p.id])}</div></div>${pe}`;
+      <div class="card cverde"><p>Previsão pra ${p.curto}, com em dobro e serviço</p><div class="valor">${R(c.porPessoa[p.id])}</div></div>${pe}`;
     },
 
     conta: () => {
       const v = S.reserva, c = contaReserva(), r = M.restaurante(v.id), ids = v.grupo.map((p) => p.id), igual = M.ratear(c.total, ids.map(() => 1)), dentro = ids.includes(S.eu);
-      return `${topo('Fechar a conta')}<div class="chips">${chip('dividir', 'comanda', 'Cada um paga o seu', S.dividir === 'comanda')}${chip('dividir', 'igual', 'Rachar igual', S.dividir === 'igual')}</div>${S.dividir === 'igual' ? '<p class="mini">Rachar igual pode apertar o bolso de alguém.</p>' : ''}
+      return `${topo('Quanto dá pra cada um')}<p class="p2">A gente faz a divisão. O pagamento é direto na casa.</p><div class="chips">${chip('dividir', 'comanda', 'Cada um o seu', S.dividir === 'comanda')}${chip('dividir', 'igual', 'Rachar igual', S.dividir === 'igual')}</div>${S.dividir === 'igual' ? '<p class="mini">Rachar igual pode apertar o bolso de alguém.</p>' : ''}
       <div class="card"><table>${ids.map((id, i) => `<tr><td>${M.persona(id).curto}</td><td>${R(S.dividir === 'igual' ? igual[i] : c.porPessoa[id])}</td></tr>`).join('')}<tr class="tot"><td>${r.nome}, com serviço</td><td>${R(c.total)}</td></tr></table></div>${v.parada ? `<p class="p2">A parada 2 (${M.restaurante(v.parada.casa).nome}) é paga lá, cerca de ${R(v.parada.media)} por pessoa.</p>` : ''}
-      ${dentro ? `<p class="p2">Seu pagamento: ${eu().pagamento}${eu().vr ? (r.tags.includes('vr') ? '. Esta casa aceita VR.' : '. Esta casa não aceita VR, use outro meio.') : '.'}</p>` : ''}
-      ${v.fechada ? `<div class="card cverm festa"><h2>${R(D.GIFTBACK)} pra próxima</h2><p>Caiu giftback pras ${ids.length} pessoas da mesa.</p></div>${bt('nav', 'Ver meus pedidos', 'neutro', 'data-v="pedidos"')}${bt('ir', 'Marcar o próximo rolê', '', 'data-v="ocasiao"')}` : bt('fechar$', `Pagar e ganhar ${R(D.GIFTBACK)} pra próxima`)}`;
+      ${dentro ? `<p class="p2">Você costuma pagar com ${eu().pagamento === 'VR/VA' ? 'VR/VA' : 'crédito'}${eu().vr ? (r.tags.includes('vr') ? '. Esta casa aceita VR.' : '. Esta casa não aceita VR, use outro meio.') : '.'}</p>` : ''}
+      ${v.fechada ? `<div class="card cverm festa"><h2>${R(D.GIFTBACK)} pra próxima</h2><p>Caiu giftback pras ${ids.length} pessoas da mesa.</p></div>${bt('nav', 'Ver meus pedidos', 'neutro', 'data-v="pedidos"')}${bt('ir', 'Marcar o próximo rolê', '', 'data-v="ocasiao"')}` : `${bt('fechar$', `Conta paga! Pegar ${R(D.GIFTBACK)} pra próxima`)}<p class="mini">Simulação: nenhum valor é cobrado aqui.</p>`}`;
     },
 
     pedidos: () => {
@@ -210,5 +210,5 @@
     return o;
   }
 
-  globalThis.TELAS = { S, inicial, T, FOLHAS, eu, comVoto, grupoVotado, gostosVisiveis, contaReserva, restante, resultadoBusca, opcoes, respondida, telemetria, raioX, esc, av, ORDENS, bt, chip, foto, nota, linhaItem, filtros, selosRestr };
+  globalThis.TELAS = { listaNomes, S, inicial, T, FOLHAS, eu, comVoto, grupoVotado, gostosVisiveis, contaReserva, restante, resultadoBusca, opcoes, respondida, telemetria, raioX, esc, av, ORDENS, bt, chip, foto, nota, linhaItem, filtros, selosRestr };
 })();

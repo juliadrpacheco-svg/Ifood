@@ -115,7 +115,7 @@
         Escondidinho de Cogumelos com Mandioquinha|Gratinado sem queijo|48|dvg
         Bolinho de Feijoada 8un|Serve 2 pessoas, com couve|42|dls`,
       Bebidas: `Caipirinha de Limão Taiti|Cachaça e limão|26|vg
-        Balde com 3 Cervejas Long Neck|Bem gelado|36|dv
+        Balde com 3 Cervejas Long Neck|Serve 3 pessoas|36|dvs
         Chopp Pilsen 350ml|Bem tirado|14|v
         Guarapá Refrescante Zero Álcool|Guaraná com abacaxi|14|vga`,
     }),
