@@ -209,7 +209,7 @@
       const v = S.reserva, ids = v.grupo.map((p) => p.id);
       if (v.fechada) return;
       v.fechada = true; S.visitas.unshift({ casa: v.id, ids, total: contaReserva().total });
-      for (const id of ids) S.gift[id] = (S.gift[id] || 0) + D.GIFTBACK;
+      for (const id of ids) S.gift[id] = true;
       desenhar();
     },
     gosto: (v) => { alternar((S.ocultos[S.eu] ||= []), Number(v)); mudou(); desenhar(); },

@@ -88,15 +88,21 @@
     const opcoes = Object.fromEntries(grupo.map((p) => [p.id, compativeis(casa, p.restr)]));
     const esc = Object.fromEntries(grupo.map((p) => [p.id, { principal: barato(opcoes[p.id].principais, efetivo).id, bebida: barato(opcoes[p.id].bebidas).id }]));
     let c = custear(casa, esc);
+    // Troca o item de uma pessoa, de uma dupla ou de todas que podem pedir o mesmo: o balde em dobro só compensa quando a mesa divide.
+    const tentar = (campo, quem, novo) => {
+      const antes = quem.map((p) => esc[p.id][campo]);
+      if (antes.every((x) => x === novo)) return false;
+      for (const p of quem) esc[p.id][campo] = novo;
+      const n = custear(casa, esc);
+      if ((excesso(n, grupo) - excesso(c, grupo) || n.total - c.total) < 0) { c = n; return true; }
+      quem.forEach((p, i) => { esc[p.id][campo] = antes[i]; });
+      return false;
+    };
     for (let melhorou = true; melhorou;) {
       melhorou = false;
-      for (const p of grupo) for (const o of opcoes[p.id].principais) {
-        const antes = esc[p.id].principal;
-        if (o.id === antes) continue;
-        esc[p.id].principal = o.id;
-        const n = custear(casa, esc);
-        const d = excesso(n, grupo) - excesso(c, grupo) || n.total - c.total;
-        if (d < 0) { c = n; melhorou = true; } else esc[p.id].principal = antes;
+      for (const [campo, lista] of [['principal', 'principais'], ['bebida', 'bebidas']]) {
+        for (const p of grupo) for (const o of opcoes[p.id][lista]) if (tentar(campo, [p], o.id)) melhorou = true;
+        for (const o of casa.cardapio) { const quem = grupo.filter((p) => opcoes[p.id][lista].includes(o)); if (quem.length > 1 && tentar(campo, quem, o.id)) melhorou = true; for (let i = 0; i < quem.length; i++) for (let j = i + 1; j < quem.length; j++) if (tentar(campo, [quem[i], quem[j]], o.id)) melhorou = true; }
       }
     }
     return { escolhas: esc, conta: c };

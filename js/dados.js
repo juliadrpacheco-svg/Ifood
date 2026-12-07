@@ -166,5 +166,5 @@
     Shopping: [['Carregador USB-C', 5990], ['Garrafa térmica', 7990], ['Caderno pautado', 2490], ['Fone com fio', 4990]],
   };
 
-  globalThis.DADOS = { BAIRROS, RESTRICOES, TETOS, ESTILOS, DIETAS, TAGS, OCASIOES, PERSONAS, RESTAURANTES, LOJAS, GIFTBACK: 2000, SERVICO: 0.1 };
+  globalThis.DADOS = { BAIRROS, RESTRICOES, TETOS, ESTILOS, DIETAS, TAGS, OCASIOES, PERSONAS, RESTAURANTES, LOJAS, SERVICO: 0.1 };
 })();

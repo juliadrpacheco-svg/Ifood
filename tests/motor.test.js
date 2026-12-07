@@ -121,6 +121,17 @@ test('IA: sobrecarga tenta o modelo reserva; chave recusada não insiste', async
   let n = 0;
   assert.equal((await gerar(pedido, async () => { n++; throw erro(403); }, 0)).modo, 'exemplo'); assert.equal(n, 1);
 });
+test('“A partir de” nunca fica acima da conta do pedido sugerido', () => {
+  const { DADOS, MOTOR } = globalThis, ruins = [];
+  for (const dono of DADOS.PERSONAS) for (let k = 1; k <= 9; k++) {
+    const i = DADOS.PERSONAS.indexOf(dono);
+    for (const ids of [[dono.id, ...dono.turma], Array.from({ length: k + 1 }, (_, j) => DADOS.PERSONAS[(i + j) % 10].id)]) {
+      const grupo = ids.map(MOTOR.persona);
+      for (const o of Object.keys(DADOS.OCASIOES)) for (const t of MOTOR.ranquear(grupo, o).top) if (MOTOR.concierge(MOTOR.restaurante(t.id), grupo).conta.total < t.conta.total) ruins.push(`${ids} ${t.id}`);
+    }
+  }
+  assert.deepEqual([...new Set(ruins)], []);
+});
 test('QR Code não deixa módulo vazio nas versões 3 a 5', () => { for (const n of [10, 53, 54, 78, 79, 106]) assert.ok(QR.matriz('a'.repeat(n)).flat().every((v) => v !== null), String(n)); });
 test('IA: sem acento ou com cara de propaganda cai, e tenta de novo uma vez', async () => {
   const r = (motivo) => ({ pessoas: [{ id: 'lorena', principal: 'brasa-4', bebida: 'brasa-7', motivo }] });
