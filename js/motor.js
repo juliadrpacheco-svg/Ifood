@@ -108,8 +108,18 @@
   const gostosDe = (i, p) => p.gostos.filter(([, palavras]) => palavras.some((w) => tem(texto(i), w))).map(([r]) => r);
 
   /**
+   * Quanto a casa combina com o histórico da pessoa, de 0 a 1. Cada gosto vale o número de vezes que ela pediu aquilo em 90 dias:
+   * inteiro se a casa tem um principal que serve, metade se só tem bebida, entrada ou sobremesa. O gosto mais pedido, sozinho, já dá 1.
+   */
+  function afinidade(casa, p) {
+    const c = compativeis(casa, p.restr), bate = (l, g) => l.some((i) => g[1].some((w) => tem(texto(i), w)));
+    const soma = p.gostos.reduce((t, g) => t + g[2] * (bate(c.principais, g) ? 1 : bate([...c.bebidas, ...c.extras], g) ? 0.5 : 0), 0);
+    return soma ? Math.min(1, soma / Math.max(...p.gostos.map((g) => g[2]))) : 0;
+  }
+
+  /**
    * Elimina casas por restrição e por orçamento (conta base no menor teto, e a parte de cada um no próprio teto). Pontua o resto de 0 a 100:
-   * gosto 45, ocasião 20, economia 15, deslocamento 10, nota 10.
+   * gosto 45, ocasião 25, economia 10, deslocamento 10, nota 10.
    */
   function ranquear(grupo, ocasiao) {
     const menor = Math.min(...grupo.map((p) => p.teto)) * 100;
@@ -121,20 +131,19 @@
       if (motivos.length) { fora.push({ id: r.id, tipo: 'restricao', motivos }); continue; }
       const { conta, escolhas } = planoBase(r, grupo);
       if (conta.media > menor || excesso(conta, grupo)) { fora.push({ id: r.id, tipo: 'orcamento', motivos: ['não cabe no bolso de todo mundo'] }); continue; }
-      // Principal do gosto da pessoa vale 1; só bebida, entrada ou sobremesa vale meio.
-      // Quem diz a vontade de hoje pesa 5: o que a pessoa acabou de pedir vale mais que o histórico.
+      // Quem diz a vontade de hoje pesa 5: o que a pessoa acabou de pedir vale mais que o histórico. Quem não tem histórico nem vontade não pesa.
       let gostam = 0, pesoTotal = 0;
       for (const p of grupo) {
-        const c = compativeis(r, p.restr), bate = (l) => l.some((x) => gostosDe(x, p).length), peso = p.estilos?.length ? 5 : 1;
+        const hoje = p.estilos?.length, peso = hoje ? 5 : p.gostos.length ? 1 : 0;
         pesoTotal += peso;
-        gostam += peso * (p.estilos?.length ? Number(p.estilos.some((k) => D.ESTILOS[k][1].includes(r.id))) : bate(c.principais) ? 1 : bate([...c.bebidas, ...c.extras]) ? 0.5 : 0);
+        gostam += peso * (hoje ? Number(p.estilos.some((k) => D.ESTILOS[k][1].includes(r.id))) : afinidade(r, p));
       }
       const kmMedio = grupo.reduce((s, p) => s + km(D.BAIRROS[p.bairro], r.pos) * 1.4, 0) / grupo.length;
       const maxMin = Math.max(...grupo.map((p) => minutos(D.BAIRROS[p.bairro], r.pos)));
       const pontos = {
-        gosto: 45 * (0.35 + 0.65 * (gostam / pesoTotal)),
-        ocasiao: casas.includes(r.id) || tags.some((t) => r.tags.includes(t)) ? 20 : 8,
-        economia: 15 * limitar(conta.desconto / conta.cheio / 0.35),
+        gosto: 45 * (0.35 + 0.65 * (gostam / (pesoTotal || 1))),
+        ocasiao: casas.includes(r.id) ? 25 : tags.some((t) => r.tags.includes(t)) ? 15 : 7,
+        economia: 10 * limitar(conta.desconto / conta.cheio / 0.35),
         deslocamento: 10 * limitar((60 - maxMin) / 45),
         nota: 10 * limitar((r.nota - 4.4) / 0.5),
       };
@@ -245,5 +254,5 @@
     };
   }
 
-  globalThis.MOTOR = { restaurante, persona, reais, limpo, item, km, minutos, serve, compativeis, bloqueios, ratear, custear, planoBase, excesso, gostosDe, ranquear, impasse, centroide, segundaParada, aPartirDe, restricoesDe, motivoMatch, concierge, buscar, opcoesTroca };
+  globalThis.MOTOR = { restaurante, persona, reais, limpo, item, km, minutos, serve, compativeis, bloqueios, ratear, custear, planoBase, excesso, gostosDe, afinidade, ranquear, impasse, centroide, segundaParada, aPartirDe, restricoesDe, motivoMatch, concierge, buscar, opcoesTroca };
 })();

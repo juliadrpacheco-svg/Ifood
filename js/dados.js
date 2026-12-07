@@ -15,32 +15,33 @@
   const DIETAS = { vegano: 'Vegano', vegetariano: 'Vegetariano', 'sem-gluten': 'Sem glúten', 'sem-lactose': 'Sem lactose', 'sem-alcool': 'Sem álcool', 'para-dividir': 'Para dividir' };
   const TAGS = { vr: 'Aceita VR', kids: 'Área kids', certificada: 'Preparo sem glúten separado', clube: 'Clube', pet: 'Pet friendly', musica: 'Música ao vivo', calmo: 'Ambiente calmo' };
 
-  // [título, descrição, tags que somam pontos, casas que somam pontos, tem segunda parada]
+  // [título, descrição, estrutura que ajuda (meio ponto), casas que são a cara do rolê (ponto cheio), tem segunda parada]
   const OCASIOES = {
     date: ['Date sem Perrengue', 'Luz baixa, conta sem susto', ['calmo'], ['nonna', 'kitsune'], false],
-    esquenta: ['Esquenta & Rolê Jovem', 'Drink, som e mais uma parada', ['musica'], ['mexicana', 'brasa'], true],
-    niver: ['Aniversário Épico', 'Mesa grande, parabéns desafinado', ['musica'], ['mexicana', 'nonna', 'vesuvio'], false],
-    fimdemes: ['Fim de Mês Sobrevivente', 'Tudo em dobro, menos o boleto', [], ['mexicana', 'brasa', 'nonna'], false],
-    firma: ['Happy Hour da Firma', 'Chopp, porção e zero reunião', ['vr', 'musica'], [], false],
+    esquenta: ['Esquenta & Rolê Jovem', 'Drink, som e mais uma parada', ['musica'], ['mexicana', 'quintal'], true],
+    niver: ['Aniversário Épico', 'Mesa grande, parabéns desafinado', ['musica'], ['vesuvio', 'quintal'], false],
+    fimdemes: ['Fim de Mês Sobrevivente', 'Tudo em dobro, menos o boleto', ['vr'], ['brasa'], false],
+    firma: ['Happy Hour da Firma', 'Chopp, porção e zero reunião', ['vr', 'musica'], ['quintal'], false],
     fofoca: ['Fofoca em Dia', 'Silêncio pra ouvir cada detalhe', ['calmo'], ['raiz'], false],
-    familia: ['Domingão em Família', 'Da vó ao caçula, cabe todo mundo', ['kids'], [], false],
-    tour: ['Tour Gastronômico', 'Come ali, adoça acolá', [], ['kitsune', 'fogo', 'mexicana'], true],
+    familia: ['Domingão em Família', 'Da vó ao caçula, cabe todo mundo', ['kids'], ['vesuvio'], false],
+    tour: ['Tour Gastronômico', 'Come ali, adoça acolá', [], ['kitsune', 'fogo'], true],
   };
 
   // gostos: [rótulo no Taste Graph, palavras procuradas no cardápio, vezes em 90 dias]. pedidos: [item, centavos, dias atrás].
   // Personas inventadas para a demonstração. Qualquer semelhança com colegas de firma é coincidência.
-  const p = (id, nome, idade, perfil, bairro, cor, clube, vale, teto, restr, n90, ticket, gostos, pedidos) => ({ id, nome, curto: nome.split(' ')[0], idade, perfil, bairro, cor, clube, pagamento: vale ? 'VR/VA' : 'Crédito', vr: vale ? 18000 + n90 * 1150 : 0, teto, restr, n90, ticket, gostos, pedidos });
+  // turma: com quem a pessoa costuma sair. É o grupo que já vem montado no simulador.
+  const p = (id, nome, idade, perfil, bairro, cor, clube, vale, teto, restr, n90, ticket, turma, gostos, pedidos) => ({ id, nome, curto: nome.split(' ')[0], idade, perfil, bairro, cor, clube, pagamento: vale ? 'VR/VA' : 'Crédito', vr: vale ? 18000 + n90 * 1150 : 0, teto, restr, n90, ticket, turma, gostos, pedidos });
   const PERSONAS = [
-    p('julia', 'Júlia Duarte', 22, 'AI Builder', 'Pinheiros', '#EA1D2C,#7A0F1C', true, false, 100, [], 24, 72, [['Hambúrguer', ['smash', 'brasa bacon'], 7], ['Chopp', ['chopp'], 5], ['Japonesa', ['ramen', 'combinado'], 4]], [['Smash e chopp', 6900, 3], ['Ramen clássico', 7200, 9], ['Combinado de salmão', 9200, 16]]),
-    p('caio', 'Caio Bragança', 26, 'Dev Backend', 'Butantã', '#3B6FB6,#1C2F52', false, true, 60, ['sem-lactose'], 21, 48, [['Tacos', ['tacos'], 8], ['Burrito', ['burrito'], 5], ['Hambúrguer vegetal', ['plant'], 3]], [['Trio de tacos de porco', 4700, 2], ['Burrito bowl', 5100, 8], ['Burger sem queijo', 4600, 15]]),
-    p('lorena', 'Lorena Quaresma', 25, 'Product Designer', 'Consolação', '#D6487E,#6E1B40', false, true, 55, ['vegano'], 13, 47, [['Cozinha vegana', ['falafel', 'plant', 'tinga', 'moqueca', 'yasai'], 9], ['Cogumelos', ['cogumelos'], 4], ['Kombucha', ['kombucha', 'agua fresca'], 3]], [['Falafel no prato', 4600, 4], ['Burger plant-based', 4700, 11], ['Bowl e kombucha', 4900, 22]]),
-    p('nina', 'Nina Sakamoto', 33, 'Tech Lead', 'Vila Madalena', '#2E9E6B,#0E4A33', true, false, 140, [], 17, 104, [['Japonesa', ['ramen', 'combinado', 'karaage'], 8], ['Saquê', ['saque'], 4], ['Grelhados', ['ancho', 'salmao na brasa'], 3]], [['Tonkotsu ramen', 9800, 3], ['Combinado e saquê', 11900, 10], ['Salmão grelhado', 9400, 18]]),
-    p('davi', 'Davi Montenegro', 29, 'Cientista de Dados', 'Perdizes', '#C9772B,#6B3A10', true, false, 90, ['sem-alcool'], 15, 68, [['Massas', ['spaghetti', 'penne', 'gnocchi'], 6], ['Hambúrguer', ['smash', 'brasa bacon'], 4], ['Soda e limonada', ['soda', 'limonada'], 4]], [['Carbonara', 7100, 5], ['Burger e soda', 6000, 12], ['Penne ao ragù', 7300, 19]]),
-    p('yasmin', 'Yasmin Haddad', 28, 'Growth', 'Santana', '#A0468F,#4A1642', false, true, 80, ['sem-gluten'], 14, 63, [['Mexicana', ['tacos', 'burrito', 'guacamole'], 6], ['Margarita', ['margarita'], 4], ['Japonesa', ['combinado'], 3]], [['Tacos de milho', 5900, 4], ['Tacos e margarita', 6400, 13], ['Combinado sem glúten', 6600, 20]]),
-    p('otavio', 'Otávio Falcão', 41, 'Head de Operações', 'Moema', '#4E6572,#1D2A31', true, false, 160, [], 19, 126, [['Cortes na brasa', ['ancho', 'chorizo', 'picanha'], 9], ['Vinho', ['malbec', 'chianti'], 5], ['Chopp', ['chopp'], 2]], [['Ancho na brasa', 13400, 4], ['Chorizo e malbec', 12900, 9], ['Picanha na chapa', 11500, 17]]),
-    p('ravi', 'Ravi Nascimento', 21, 'Estágio em Logística', 'Tatuapé', '#E0A21B,#7A4E05', false, true, 45, [], 11, 35, [['Smash', ['smash'], 6], ['Quesadilla', ['quesadilla'], 4], ['Limonada', ['limonada', 'agua fresca'], 3]], [['Smash com cupom', 3300, 6], ['Quesadilla de queijo', 3600, 14], ['Combo da madrugada', 3600, 25]]),
-    p('helena', 'Helena Tavares', 36, 'FP&A', 'Brooklin', '#5FA83A,#264D14', true, false, 95, ['vegetariano'], 12, 76, [['Risoto', ['risotto', 'risoto'], 6], ['Queijos', ['brie', 'burrata', 'provoleta'], 4], ['Vinho', ['malbec', 'chianti'], 4]], [['Risoto de cogumelos', 8100, 5], ['Burrata e vinho', 7900, 12], ['Massa ao pesto', 6800, 21]]),
-    p('murilo', 'Murilo Peixoto', 30, 'Comercial', 'Bela Vista', '#B4472A,#4E1A0C', false, true, 110, [], 18, 84, [['Boteco', ['bolinho', 'picanha', 'escondidinho'], 8], ['Chopp', ['chopp'], 7], ['Hambúrguer', ['smash', 'brasa bacon'], 3]], [['Porções e chopp', 8600, 2], ['Bolinho de feijoada', 7900, 9], ['Burger e dois chopps', 8700, 15]]),
+    p('julia', 'Julia Duarte', 22, 'AI Builder', 'Pinheiros', '#EA1D2C,#7A0F1C', true, false, 100, [], 24, 72, ['caio', 'nina', 'murilo'], [['Mexicana', ['tacos', 'burrito'], 8], ['Margarita', ['margarita'], 5], ['Japonesa', ['ramen', 'combinado'], 4]], [['Tacos e margarita', 6900, 3], ['Burrito bowl', 5900, 9], ['Combinado de salmão', 9200, 16]]),
+    p('caio', 'Caio Bragança', 26, 'Dev Backend', 'Butantã', '#3B6FB6,#1C2F52', false, true, 60, ['sem-lactose'], 21, 48, ['davi', 'julia', 'helena'], [['Ramen', ['ramen', 'karaage'], 8], ['Pizza sem queijo', ['calabresa', 'marinara'], 4], ['Tacos', ['tacos'], 3]], [['Ramen de porco', 5200, 2], ['Pizza sem queijo', 4300, 8], ['Trio de tacos', 4700, 15]]),
+    p('lorena', 'Lorena Quaresma', 25, 'Product Designer', 'Consolação', '#D6487E,#6E1B40', false, true, 55, ['vegano'], 13, 47, ['yasmin', 'helena', 'caio'], [['Cozinha vegana', ['falafel', 'moqueca', 'quinoa'], 9], ['Cogumelos', ['cogumelos'], 4], ['Kombucha', ['kombucha'], 3]], [['Falafel no prato', 4600, 4], ['Moqueca de banana', 4900, 11], ['Bowl e kombucha', 4900, 22]]),
+    p('nina', 'Nina Sakamoto', 33, 'Tech Lead', 'Vila Madalena', '#2E9E6B,#0E4A33', true, false, 140, [], 17, 104, ['helena', 'davi', 'otavio'], [['Massas', ['spaghetti', 'penne', 'gnocchi'], 8], ['Vinho', ['chianti', 'malbec'], 5], ['Grelhados', ['ancho', 'salmao na brasa'], 3]], [['Carbonara e vinho', 11200, 3], ['Penne ao ragù', 8900, 10], ['Salmão grelhado', 9400, 18]]),
+    p('davi', 'Davi Montenegro', 29, 'Cientista de Dados', 'Perdizes', '#C9772B,#6B3A10', true, false, 90, ['sem-alcool'], 15, 68, ['caio', 'nina', 'yasmin'], [['Japonesa', ['ramen', 'combinado', 'karaage'], 7], ['Chá e mocktail', ['cha verde', 'cha gelado', 'mocktail'], 4], ['Pizza', ['margherita', 'calabresa'], 3]], [['Combinado de salmão', 8200, 5], ['Karaage com arroz', 5900, 12], ['Pizza margherita', 6400, 19]]),
+    p('yasmin', 'Yasmin Haddad', 28, 'Growth', 'Santana', '#A0468F,#4A1642', false, true, 80, ['sem-gluten'], 14, 63, ['lorena', 'julia', 'davi'], [['Bowls e natural', ['falafel', 'quinoa', 'burrito bowl'], 6], ['Salmão', ['salmao'], 4], ['Gin', ['gin'], 3]], [['Bowl de falafel', 5400, 4], ['Salmão com legumes', 7200, 13], ['Risoto de quinoa', 6200, 20]]),
+    p('otavio', 'Otávio Falcão', 41, 'Head de Operações', 'Moema', '#4E6572,#1D2A31', true, false, 160, [], 19, 126, ['murilo', 'nina', 'davi'], [['Cortes na brasa', ['ancho', 'chorizo', 'picanha'], 9], ['Vinho', ['malbec', 'chianti'], 5], ['Salmão', ['salmao'], 2]], [['Ancho na brasa', 13400, 4], ['Chorizo e malbec', 12900, 9], ['Picanha na chapa', 11500, 17]]),
+    p('ravi', 'Ravi Nascimento', 21, 'Estágio em Logística', 'Tatuapé', '#E0A21B,#7A4E05', false, true, 45, [], 11, 35, ['caio', 'julia', 'lorena'], [['Smash', ['smash'], 6], ['Quesadilla', ['quesadilla'], 4], ['Limonada', ['limonada', 'agua fresca'], 3]], [['Smash com cupom', 3300, 6], ['Quesadilla de queijo', 3600, 14], ['Combo da madrugada', 3600, 25]]),
+    p('helena', 'Helena Tavares', 36, 'FP&A', 'Brooklin', '#5FA83A,#264D14', true, false, 95, ['vegetariano'], 12, 76, ['nina', 'davi', 'murilo'], [['Pizza', ['margherita', 'caprese'], 6], ['Queijos', ['brie', 'burrata', 'provoleta', 'gorgonzola'], 4], ['Vinho', ['malbec', 'chianti'], 3]], [['Pizza margherita', 7400, 5], ['Burrata e vinho', 7900, 12], ['Pizza caprese', 7600, 21]]),
+    p('murilo', 'Murilo Peixoto', 30, 'Comercial', 'Bela Vista', '#B4472A,#4E1A0C', false, true, 110, [], 18, 84, ['otavio', 'julia', 'helena'], [['Boteco', ['bolinho', 'picanha', 'escondidinho'], 8], ['Chopp', ['chopp'], 7], ['Cortes na brasa', ['ancho', 'chorizo'], 2]], [['Porções e chopp', 8600, 2], ['Bolinho de feijoada', 7900, 9], ['Picanha e dois chopps', 8700, 15]]),
   ];
 
   // Cada linha: nome | descrição | preço em reais | marcas.
@@ -58,7 +59,7 @@
 
   // Em dobro: a cada 2 itens com selo da mesma categoria, o de menor valor sai de graça.
   const RESTAURANTES = [
-    casa('brasa', 'Brasa & Malte Burger & Chopp', 'Hamburgueria e chopp', 'Pinheiros', 4.9, '$$', 'Burgers e chopp em dobro', 'Vale para burgers e chopp com selo.', ['vr', 'certificada', 'clube', 'pet'], '18h às 19h30', [0.004, 0.005], {
+    casa('brasa', 'Brasa & Malte Burger & Chopp', 'Hamburgueria e chopp', 'Pinheiros', 4.7, '$$', 'Burgers e chopp em dobro', 'Vale para burgers e chopp com selo.', ['vr', 'certificada', 'clube', 'pet'], '18h às 19h30', [0.004, 0.005], {
       Entradas: `Batata Rústica com Alecrim e Páprica|Assada e crocante|28|vgs
         Dadinho de Tapioca com Geleia de Pimenta|Queijo coalho e tapioca|32|tgs`,
       Principais: `Smash Duplo da Casa|Dois discos, queijo e molho da casa|44|d
@@ -106,7 +107,7 @@
         Suco de Uva Integral 300ml|Sem açúcar adicionado|15|vga`,
       Sobremesas: 'Tiramisù da Nonna|Café, mascarpone e cacau|28|t',
     }),
-    casa('quintal', 'Quintal do Samba & Petiscos', 'Boteco com música', 'Vila Mariana', 4.7, '$$', 'Porções e cerveja em dobro', 'Vale para porções, pratos e baldes com selo.', ['musica', 'pet'], '17h às 19h', [-0.003, 0.004], {
+    casa('quintal', 'Quintal do Samba & Petiscos', 'Boteco com música', 'Vila Mariana', 4.8, '$$', 'Porções e cerveja em dobro', 'Vale para porções, pratos e baldes com selo.', ['musica', 'pet'], '17h às 19h', [-0.003, 0.004], {
       Entradas: `Bolinho Vegano de Abóbora & Couve 8un|Massa de mandioca e trigo|34|vs
         Mandioca Frita Crocante com Molho de Ervas|Sequinha|28|vgs
         Pastelzinho Misto 8un|Carne e queijo|36|s`,

@@ -2,7 +2,7 @@
 
 Case de candidatura ao GenAI 2027 (AI Builder). Dados fictícios. Não é uma página oficial do iFood.
 
-Portal do case com fluxograma, app guiado dentro de um iPhone e o convite da Júlia por QR Code.
+Portal do case com fluxograma, app guiado dentro de um iPhone e o convite da Julia por QR Code.
 
 ## Abrir
 
@@ -36,12 +36,16 @@ Na Vercel, cadastre `GEMINI_API_KEY` em Settings > Environment Variables e publi
 | Taste Graph | Perfis fictícios e comparação por palavras do cardápio, sem embeddings |
 | Votos, check-in, delivery, pagamento, VR, reservas | Simulados |
 
+## Dados guardados
+
+O rolê em andamento, as visitas, os cupons e o giftback ficam no `localStorage` do navegador. No convite, ficam as respostas da pessoa. Nada disso vai para um servidor.
+
 ## Regras
 
 - **Restrições alimentares nunca são ignoradas.** Celíaco exige preparo separado, não só um prato sem glúten.
 - **Em dobro:** a cada 2 itens com selo da mesma categoria, o de menor valor sai de graça. O desconto é rateado entre quem pediu item com selo. Pizza grande e picanha servem 2; a porção da mesa serve 4.
 - **Sai com quanto:** o prato e a bebida mais em conta que servem para cada um, mais 10% de serviço. A média cabe no menor teto do grupo, e a parte de cada um no próprio teto.
-- **Match (0 a 100):** gosto 45, ocasião 20, economia 15, deslocamento 10, nota 10. Quem diz a vontade do dia pesa 5 vezes mais no gosto.
+- **Match (0 a 100):** gosto 45, ocasião 25, economia 10, deslocamento 10, nota 10. Cada gosto vale o número de pedidos em 90 dias. Quem diz a vontade do dia pesa 5 vezes mais no gosto.
 - **Segunda parada (Esquenta e Tour):** só aparece se couber no teto de todos.
 - **Impasse:** só sugere saídas que já foram recalculadas e resolvem.
 

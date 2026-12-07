@@ -6,17 +6,38 @@
   const $ = (s) => document.querySelector(s);
   let geracao = 0; // descarta respostas antigas quando algo mudou no meio do caminho
 
+  // ---------- Dados guardados ----------
+  // O rolê fica salvo neste navegador (localStorage), sem servidor. Navegador que bloqueia isso segue funcionando, só não lembra.
+  const GAVETA = 'comer-fora-1', comecou = () => Boolean(S.ocasiao || S.visitas.length || S.reserva);
+  const guardar = () => { try { localStorage.setItem(GAVETA, JSON.stringify(S)); } catch { /* sem espaço ou bloqueado */ } };
+  function recuperar() {
+    try {
+      const v = JSON.parse(localStorage.getItem(GAVETA));
+      if (!v) return;
+      Object.assign(S, v, { gerando: '', folha: null });
+      if (S.reserva) S.reserva.pedindo = false;
+      desenhar();
+      if (S.reserva?.check && !S.reserva.plano) montarPlano(); // a página fechou enquanto a IA respondia
+    } catch { A.reiniciar(); } // dado antigo ou quebrado: começa do zero
+  }
+
   // ---------- Desenho ----------
   const visao = () => (S.tela === 'convidadoOk' || (S.tela === 'convidado' && S.quem !== S.eu) ? 'convidado' : 'cliente');
   const titulo = (p) => `<b>${p.nome}</b><small>${p.idade} anos · ${p.perfil}</small>`;
   function personas() {
     $('#personas').innerHTML = D.PERSONAS.map((p) => `<button class="persona" data-a="persona" data-v="${p.id}"><span class="lin">${av(p.id)}<span>${titulo(p)}</span></span><q>“${FALAS[p.id]}”</q><span>${p.bairro} · pede ${p.gostos.slice(0, 2).map(([g]) => g.toLowerCase()).join(' e ')}</span><span class="chips">${p.clube ? '<i class="selo r">Clube iFood</i>' : ''}${p.vr ? '<i class="selo c">VR</i>' : ''}${selosRestr(p.restr)}</span><em>Ser ${p.curto} →</em></button>`).join('');
+    $('#continuar').innerHTML = comecou() ? `<a class="bt auto" href="#simular">Continuar o rolê de ${M.persona(S.eu).curto} →</a><p class="fonte">Ficou salvo neste navegador. Escolher outra pessoa começa do zero.</p>` : '';
   }
-  let etapa = 0;
+  let etapa = 0, modelo = 'julia';
+  const lista = (l) => `<ul>${l.map((x) => `<li>${x}</li>`).join('')}</ul>`;
   function fluxo() {
     const f = FLUXO[etapa];
-    $('#nos').innerHTML = FLUXO.map((x, i) => `<button data-a="etapa" data-v="${i}" aria-pressed="${i === etapa}"><i>${i + 1}</i><b>${x.titulo}</b><small>${x.tipo}</small></button>`).join('');
-    $('#detalhe').innerHTML = `<h2>${f.titulo}</h2><dl><div><dt>O que a pessoa vê</dt><dd>${f.ve}</dd></div><div><dt>O que o código decide</dt><dd>${f.regra}</dd></div><div><dt>O que a IA faz</dt><dd>${f.ia}</dd></div><div><dt>O que a gente ganha</dt><dd>${f.impacto}</dd></div></dl><div><h3>O que sai daqui</h3><pre>${JSON.stringify(f.json, null, 2)}</pre><p class="fonte"><b>Nesta demo:</b> ${f.demo}</p></div>`;
+    $('#nos').innerHTML = FLUXO.map((x, i) => `<button data-a="etapa" data-v="${i}" aria-pressed="${i === etapa}"><i>${i + 1}</i><b>${x.titulo}</b><small>${x.tipo}</small><span class="papel ${x.comIa ? 'ia' : ''}">${x.comIa ? `${ic('brilho')} Código + IA` : 'Só código'}</span></button>`).join('');
+    $('#detalhe').innerHTML = `<h2>${etapa + 1}. ${f.titulo}</h2><p class="ve"><b>O que a pessoa vê:</b> ${f.ve}</p>
+      <div class="quem-faz"><h3><span class="papel">Código</span> O que ele decide</h3>${lista(f.codigo)}</div>
+      ${f.comIa ? `<div class="quem-faz ia"><h3><span class="papel ia">${ic('brilho')} IA · Gemini</span> O que ela faz</h3>${lista(f.ia)}</div>` : `<div class="quem-faz fora"><h3><span class="papel">Sem IA</span> Por que ela não entra</h3><p>${f.semIa}</p></div>`}
+      <div class="exemplo">${f.pessoa ? `<div class="chips"><span>Ver o exemplo de</span>${D.PERSONAS.map((p) => `<button data-a="modelo" data-v="${p.id}" aria-pressed="${p.id === modelo}">${p.curto}</button>`).join('')}</div>` : ''}${f.exemplo(modelo)}</div>
+      <p><b>Se virar produto:</b> ${f.produto}</p><p><b>O que a gente ganha:</b> ${f.impacto}</p>`;
   }
   function painel() {
     const convidado = visao() === 'convidado', dono = M.persona(convidado ? S.quem : S.eu), chave = S.tela === 'top3' && !S.res.top.length ? 'impasse' : S.tela;
@@ -51,7 +72,7 @@
     $('#nav').innerHTML = visao() === 'cliente' ? [['home', 'casa', 'Início'], ['busca', 'busca', 'Busca'], ['hub', 'taca', 'Comer Fora'], ['pedidos', 'pedidos', 'Pedidos'], ['perfil', 'perfil', 'Perfil']].map(([k, i, t]) => `<button class="${S.tela === k || (k === 'hub' && !['home', 'loja', 'busca', 'pedidos', 'perfil'].includes(S.tela)) || (k === 'home' && S.tela === 'loja') ? 'on' : ''}" data-a="nav" data-v="${k}">${ic(i)}${t}</button>`).join('') : '';
     $('#folha').className = S.folha ? 'on' : '';
     $('#folha').innerHTML = S.folha ? `<div class="sheet" role="dialog" aria-modal="true"><i class="alca"></i>${FOLHAS[S.folha]()}<button class="bt neutro" data-a="fechar">Fechar</button></div>` : '';
-    painel();
+    painel(); guardar();
   }
   function ir(t) { S.folha = null; if (t !== S.tela) { S.hist.push(S.tela); S.tela = t; } desenhar(); }
   let tAviso;
@@ -137,8 +158,9 @@
 
   const A = {
     ir: (v) => ir(v),
-    persona: (v) => { A.reiniciar(); S.eu = v; S.aba = v; S.grupo = [v, ...D.PERSONAS.map((p) => p.id).filter((id) => id !== v).slice(0, 3)]; desenhar(); if (location.hash !== '#simular') location.hash = 'simular'; },
+    persona: (v) => { A.reiniciar(); S.eu = v; S.aba = v; S.grupo = [v, ...M.persona(v).turma]; desenhar(); if (location.hash !== '#simular') location.hash = 'simular'; },
     etapa: (v) => { etapa = Number(v); fluxo(); },
+    modelo: (v) => { modelo = v; fluxo(); $(`#detalhe [data-v=${v}]`).focus(); },
     amigo: (v) => mudarGrupo(v),
     tamanho: (v) => mudarGrupo(v === '1' ? D.PERSONAS.find((p) => !S.grupo.includes(p.id)).id : S.grupo.filter((id) => id !== S.eu).at(-1)),
     convidar,
@@ -220,15 +242,16 @@
     const h = location.hash.slice(1), v = ['fluxo', 'testar', 'simular'].includes(h) ? h : 'inicio';
     document.querySelectorAll('[data-view]').forEach((s) => { s.hidden = s.dataset.view !== v; });
     document.querySelectorAll('#cab nav a').forEach((x) => x.toggleAttribute('aria-current', x.hash.slice(1) === (h || 'inicio')));
+    if (v === 'testar') personas();
     if (['faq', 'aovivo'].includes(h)) $(`#${h}`).scrollIntoView(); else scrollTo(0, 0);
   }
   if (globalThis.CONVITE.ativo) return globalThis.CONVITE.abrir(pedirIA);
-  $('#qr').innerHTML = local ? '<p>O QR Code entra aqui assim que o site for publicado.</p>' : globalThis.QR.svg(linkConvite, 'QR Code do convite da Júlia');
+  $('#qr').innerHTML = local ? '<p>O QR Code entra aqui assim que o site for publicado.</p>' : globalThis.QR.svg(linkConvite, 'QR Code do convite da Julia');
   $('#abrir').href = linkConvite;
   document.querySelectorAll('[data-ic]').forEach((e) => { e.innerHTML = ic(e.dataset.ic); });
   document.querySelectorAll('[data-arte]').forEach((e) => { e.innerHTML = arte(e.dataset.arte); });
   // Outra aba deste navegador avisa quando alguém entra na mesa. Um celular não consegue avisar: não há servidor guardando a sala.
   if (globalThis.BroadcastChannel) new BroadcastChannel('julia-hh').onmessage = ({ data }) => { $('#entrou').textContent = `${data.nome} chegou! Mesa de 11 fechada: ${data.casa}, ${data.preco} por pessoa.`; };
   addEventListener('resize', caber); addEventListener('hashchange', rota);
-  caber(); personas(); fluxo(); desenhar(); rota();
+  caber(); recuperar(); personas(); fluxo(); desenhar(); rota();
 })();

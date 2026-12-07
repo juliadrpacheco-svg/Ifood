@@ -1,4 +1,4 @@
-// Convite da Júlia (?convite=julia-hh): tela cheia no celular de quem escaneia o QR Code.
+// Convite da Julia (?convite=julia-hh): tela cheia no celular de quem escaneia o QR Code.
 // Nome e teto ficam só neste navegador. A IA recebe apenas as restrições somadas da mesa.
 (() => {
   const D = globalThis.DADOS, M = globalThis.MOTOR, ic = globalThis.ic, R = M.reais;
@@ -16,9 +16,9 @@
   const pronto = () => E.nome.trim() && E.teto;
 
   const T = {
-    convite: () => `<span class="selo">Hoje tem</span><h1>A Júlia te chamou pro happy hour da firma!</h1>
+    convite: () => `<span class="selo">Hoje tem</span><h1>A Julia te chamou pro happy hour da firma!</h1>
       <div class="card"><div class="lin">${av('julia')}<div class="cresce"><b>${M.persona('julia').nome}</b><p class="mini">${M.persona('julia').perfil} · ${M.persona('julia').bairro} · Clube iFood</p></div></div><p class="balao">Gente, hoje sai! Já joguei a firma toda aqui. Diz quanto topa gastar e o que não come que o app acha o lugar. Sem enquete, prometo.</p></div>
-      ${bt('entrar', 'Tô dentro')}
+      ${bt('entrar', 'Tô dentro')}<a class="quem" href="https://juliadrpacheco-svg.github.io/Portf-lio-/" target="_blank" rel="noopener">Quem é Julia? →</a>
       <div><b>10 de 11 já responderam. Adivinha quem falta.</b><div class="barra"><i style="width:91%"></i></div></div>
       <div class="card">${D.PERSONAS.map((p) => `<div class="lin">${av(p.id)}<div class="cresce"><b>${p.nome}</b><p class="mini">${p.id === 'julia' ? 'Organizadora' : p.perfil} · ${p.bairro}</p></div><div class="dir">${selosRestr(p.restr)}<p class="mini">${ic('check')} Respondeu</p></div></div>`).join('')}</div>`,
 
@@ -34,7 +34,7 @@
       const [t, ...outros] = E.res.top, r = M.restaurante(t.id), e = E.plano.pessoas.voce, c = E.plano.conta, i = (id) => M.item(r, id);
       const par = c.pares.find((x) => x.some((u) => u.quem.includes('voce') && u.item === e.principal)), junto = par ? [...new Set(par.flatMap((u) => u.quem))].filter((id) => id !== 'voce').map((id) => M.persona(id).curto) : [];
       return `<h1>${nome()}, a gente vai aqui!</h1><div class="card cardr">${foto(r, `<span class="benef v">${t.match}% match</span><span class="sobre"><b>${r.nome}</b></span>`)}<div class="corpo"><p class="p2">${nota(r)} · ${r.tipo} · ${r.bairro}</p><span class="selo">${r.beneficio}</span><div class="card cverde"><h3>Sai com quanto?</h3><div class="valor">${R(t.conta.media)}<span class="p2"> por pessoa</span></div><p class="mini">Com o prato e a bebida mais em conta de cada um, em dobro e os 10%.</p></div></div></div>
-      <div class="card cinza"><h3>Por que aqui?</h3><p>${porque(r)}</p>${E.motivo ? `<p>${esc(E.motivo)}</p><p class="mini">Última frase escrita por IA</p>` : ''}</div>
+      <div class="card cinza"><h3>Por que aqui?</h3><p>${porque(r)}</p>${E.motivo ? `<p>${esc(E.motivo)}</p><span class="selo ia">${ic('brilho')} Frase escrita pela IA</span>` : ''}</div>
       <h2>${e.origem === 'pessoa' ? 'Você escolheu' : 'A gente sugere'}</h2><div class="card">${linhaItem(i(e.principal))}${junto.length ? `<p class="selo">Faz par em dobro com ${junto.join(' e ')}</p>` : ''}${linhaItem(i(e.bebida))}<div class="duas">${chip('troca', 'principal', 'Trocar prato', E.troca === 'principal')}${chip('troca', 'bebida', 'Trocar bebida', E.troca === 'bebida')}</div>${E.troca ? `<div class="trocas">${opcoes().map((o) => `<button class="card bloco ${o.item.id === e[E.troca] ? 'on' : ''}" data-c="escolher" data-v="${o.item.id}" ${o.trava ? 'disabled' : ''}>${linhaItem(o.item)}<span class="p2">${o.trava ? 'Não cabe no bolso da mesa' : `Sua parte: <b>${R(o.valor)}</b>${o.passa ? ' · passa do seu teto' : ''}`}</span></button>`).join('')}</div>` : ''}<p><b>Sua parte: ${R(c.porPessoa.voce)}</b>${M.excesso(c, [{ id: 'voce', teto: E.teto }]) ? '. Passa do seu teto, mas você que manda.' : ', e cabe no seu teto.'}</p>${E.restr.some((x) => ['sem-gluten', 'sem-lactose', 'vegano'].includes(x)) ? '<p class="mini">Alergia ou intolerância: confirme o preparo com a casa.</p>' : ''}</div>
       ${bt('confirmar', 'Confirmar que eu vou', '', `data-v="${r.id}"`)}${bt('cardapio', E.cardapio === r.id ? 'Fechar cardápio' : 'Espiar o cardápio', 'neutro', `data-v="${r.id}"`)}${E.cardapio === r.id ? cardapio(r) : ''}
       ${outros.length ? '<h2>Também dá pra ir aqui</h2>' : ''}${outros.map((x) => { const o = M.restaurante(x.id); return `<div class="card"><div class="lin entre"><div><b>${o.nome}</b><p class="p2">${x.match}% match · ${R(x.conta.media)} por pessoa</p></div><button class="chip" data-c="cardapio" data-v="${o.id}">${E.cardapio === o.id ? 'Fechar' : 'Cardápio'}</button></div>${E.cardapio === o.id ? cardapio(o) : ''}${bt('confirmar', 'Prefiro este', 'sec', `data-v="${o.id}"`)}</div>`; }).join('')}${bt('entrar', 'Mudar de ideia', 'neutro')}`;
@@ -52,7 +52,12 @@
     const vibe = !E.vibe ? '' : D.ESTILOS[E.vibe][1].includes(r.id) ? ` De quebra, é a sua vontade de hoje: ${D.ESTILOS[E.vibe][0].toLowerCase()}.` : ' Sua vontade de hoje contou pontos, mas perdeu pra fome da maioria.';
     return `${nome()}, o cardápio ${meu}. Também tem prato pra ${com.slice(0, -1).join(', ')} e ${com.at(-1)}. E cabe no bolso dos 11.${vibe}`;
   }
+  // A resposta fica salva no celular da pessoa: se ela reabrir o link, não preenche de novo.
+  const GAVETA = 'comer-fora-convite-1', CAMPOS = ['nome', 'teto', 'restr', 'vibe', 'regiao'];
+  const guardar = () => { try { localStorage.setItem(GAVETA, JSON.stringify(Object.fromEntries(CAMPOS.map((k) => [k, E[k]])))); } catch { /* bloqueado: só não lembra */ } };
+  const recuperar = () => { try { Object.assign(E, JSON.parse(localStorage.getItem(GAVETA))); } catch { /* começa vazio */ } };
   async function calcular() {
+    guardar();
     const g = mesa(), restr = M.restricoesDe(g);
     E.res = M.ranquear(g, 'firma'); E.motivo = ''; E.cardapio = ''; E.troca = '';
     const t = E.res.top[0], fora = E.res.fora.length;
@@ -77,8 +82,8 @@
     vibe: (v) => { E.vibe = v; }, regiao: (v) => { E.regiao = v; }, cardapio: (v) => { E.cardapio = E.cardapio === v ? '' : v; }, confirmar: (v) => { E.casa = v; ir('voucher'); },
   };
   function abrir(ia) {
-    pedirIA = ia; raiz = document.querySelector('#convite');
-    document.body.className = 'so-convite'; document.title = 'A Júlia te chamou pro happy hour';
+    recuperar(); pedirIA = ia; raiz = document.querySelector('#convite');
+    document.body.className = 'so-convite'; document.title = 'A Julia te chamou pro happy hour';
     raiz.addEventListener('click', (ev) => { const b = ev.target.closest('[data-c]'); if (!b || b.disabled) return; const antes = E.tela; A[b.dataset.c](b.dataset.v); if (E.tela === antes) desenhar(); });
     raiz.addEventListener('input', (ev) => { if (ev.target.id === 'nome') { E.nome = ev.target.value; document.querySelector('#calcular').disabled = !pronto(); } });
     desenhar();
